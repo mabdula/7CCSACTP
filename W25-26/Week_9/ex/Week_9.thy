@@ -191,27 +191,7 @@ definition initial_state :: "('v, 'vset) BFS_state" where
 
 
 text \<open>
-  \paragraph{(c)} BFS has two execution paths: a recursive call and a return. Define the condition
-  of the recursive call, the update it performs on the state, and the condition of the return:
-\<close>
-
-definition BFS_call_1_conds :: "('v, 'vset) BFS_state \<Rightarrow> bool" where
-
-  (* TODO: complete this definition *)
-
-
-definition BFS_upd1 :: "('v, 'vset) BFS_state \<Rightarrow> ('v, 'vset) BFS_state" where
-
-  (* TODO: complete this definition *)
-
-
-definition BFS_ret_1_conds :: "('v, 'vset) BFS_state \<Rightarrow> bool" where
-
-  (* TODO: complete this definition *)
-
-
-text \<open>
-  \paragraph{(d)} Since we have not proved that \<open>BFS\<close> terminates, Isabelle cannot execute it.
+  \paragraph{(c)} Since we have not proved that \<open>BFS\<close> terminates, Isabelle cannot execute it.
   To run BFS on examples, define a copy \<open>BFS_exec\<close> of \<open>BFS\<close> with the same body, using
   \<^theory_text>\<open>partial_function (tailrec)\<close> instead of \<^theory_text>\<open>function (domintros)\<close>.
 \<close>
@@ -357,7 +337,6 @@ global_interpretation BFS_ex: BFS
     and union = union_rbt and inter = inter_rbt and diff = diff_rbt
     and G = example_graph and s = 1 and next_frontier = "next_frontier_rbt example_graph"
   defines BFS_example = BFS_ex.BFS_exec and initial_example = BFS_ex.initial_state
-    and upd_example = BFS_ex.BFS_upd1
 proof unfold_locales
   show "rbt_inv (next_frontier_rbt example_graph f vis)" if "rbt_inv f" "rbt_inv vis" for f vis
     using example_graph_inv that by (simp add: next_frontier_rbt)
@@ -376,16 +355,12 @@ qed
 declare BFS_ex.BFS_exec.simps [code]
 
 text \<open>
-  \paragraph{(c)} The \<^theory_text>\<open>value\<close> commands below run BFS on the example graph from \<open>a\<close>: the
-  frontier after each of the first three iterations, using \<open>upd_example\<close>, and the vertices visited
-  in the final state, using \<open>BFS_example\<close>. \<open>inorder\<close> turns a red-black tree into the sorted list
-  of its elements. Compare the results with your run of Exercise 9.1. Then run BFS from \<open>b\<close>, by
-  applying \<open>BFS_example\<close> to a state of your own. Which vertices are reachable from \<open>b\<close>?
+  \paragraph{(c)} The \<^theory_text>\<open>value\<close> command below runs BFS on the example graph from \<open>a\<close> and
+  shows the vertices it visits. \<open>inorder\<close> turns a red-black tree into the sorted list of its
+  elements. Compare the result with your run of Exercise 9.1. Then run BFS from \<open>b\<close>, by applying
+  \<open>BFS_example\<close> to a state of your own. Which vertices are reachable from \<open>b\<close>?
 \<close>
 
-value "inorder (current (upd_example initial_example))"
-value "inorder (current (upd_example (upd_example initial_example)))"
-value "inorder (current (upd_example (upd_example (upd_example initial_example))))"
 value "inorder (visited (BFS_example initial_example))"
 
 
