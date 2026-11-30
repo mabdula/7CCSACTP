@@ -376,12 +376,17 @@ qed
 declare BFS_ex.BFS_exec.simps [code]
 
 text \<open>
-  \paragraph{(c)} Run BFS on the example graph with \<^theory_text>\<open>value\<close>, and compare the result with
-  your run of Exercise 9.1. \<open>inorder\<close> turns a red-black tree into the sorted list of its
-  elements. Look at the frontier after each iteration, using \<open>upd_example\<close>, and at the final
-  state, using \<open>BFS_example\<close>. Then run BFS from \<open>b\<close>, by applying \<open>BFS_example\<close> to a state
-  of your own. Which vertices are reachable from \<open>b\<close>?
+  \paragraph{(c)} The \<^theory_text>\<open>value\<close> commands below run BFS on the example graph from \<open>a\<close>: the
+  frontier after each of the first three iterations, using \<open>upd_example\<close>, and the vertices visited
+  in the final state, using \<open>BFS_example\<close>. \<open>inorder\<close> turns a red-black tree into the sorted list
+  of its elements. Compare the results with your run of Exercise 9.1. Then run BFS from \<open>b\<close>, by
+  applying \<open>BFS_example\<close> to a state of your own. Which vertices are reachable from \<open>b\<close>?
 \<close>
+
+value "inorder (current (upd_example initial_example))"
+value "inorder (current (upd_example (upd_example initial_example)))"
+value "inorder (current (upd_example (upd_example (upd_example initial_example))))"
+value "inorder (visited (BFS_example initial_example))"
 
 
 end
