@@ -1,0 +1,964 @@
+1
+00:00:00,110 --> 00:00:08,770
+So now that we're done with termination, the last thing is to show how can we show other properties of the algorithm other than termination, which are interesting.
+
+2
+00:00:09,750 --> 00:00:16,150
+So if we show some invariants, for example,
+
+3
+00:00:16,330 --> 00:00:21,960
+and then use them without showing termination, for the algorithm we have so-called partial correctness,
+
+4
+00:00:22,000 --> 00:00:29,660
+which means that those invariants show properties only for the algorithm on inputs in which terminates.
+
+5
+00:00:29,660 --> 00:00:35,360
+And if we show that the algorithm terminates, at least for a subclass of inputs of initial states,
+
+6
+00:00:35,700 --> 00:00:45,340
+like here, for example, initial states that satisfy that invariant and that invariant, then we have here
+
+7
+00:00:46,390 --> 00:00:49,870
+so-called total correctness.
+
+8
+00:00:50,610 --> 00:00:57,070
+So how can we show something other than termination about the whole algorithm?
+
+9
+00:00:57,390 --> 00:01:04,950
+So let's see. So if you remember for recursive, for structural recursive functions,
+
+10
+00:01:05,010 --> 00:01:13,080
+again, I will just use length as, or maybe I'll use merge sort.
+
+11
+00:01:13,460 --> 00:01:19,760
+So if you remember this function merge in merge sort, it used to be recursive on two lists.
+
+12
+00:01:19,760 --> 00:01:25,240
+So it says that if you merge two empty lists, then you have that list.
+
+13
+00:01:25,440 --> 00:01:33,550
+And if you merge x, x's, and y, y's,
+
+14
+00:01:36,140 --> 00:01:45,250
+then if x is smaller than or
+
+15
+00:01:45,250 --> 00:01:54,900
+equal to y, then you turn x
+
+16
+00:01:55,030 --> 00:02:00,370
+on merge x's, y, y's.
+
+17
+00:02:01,200 --> 00:02:13,110
+So this is just to remind you of computation induction, else we return y merge x's
+
+18
+00:02:14,330 --> 00:02:16,150
+and y's.
+
+19
+00:02:24,370 --> 00:02:26,990
+So if this is the case, then we have that.
+
+20
+00:02:27,050 --> 00:02:28,390
+If this is the case, then we have that.
+
+21
+00:02:29,800 --> 00:02:34,660
+So if you remember, for a function like this, this function gave us two things.
+
+22
+00:02:34,660 --> 00:02:41,900
+So it would give us merge sims, which are the two defining equations.
+
+23
+00:02:42,140 --> 00:02:49,860
+So these are the two defining equations,
+
+24
+00:02:52,560 --> 00:02:52,900
+right?
+
+25
+00:02:53,140 --> 00:02:59,440
+So this equation and that equation, okay?
+
+26
+00:02:59,820 --> 00:03:08,900
+So for functions defined using the function command with dumb intros, they would give us a number of rewrite rules.
+
+27
+00:03:08,900 --> 00:03:12,700
+So defining equations as well, but they are more interesting.
+
+28
+00:03:13,870 --> 00:03:19,220
+So here, for example, we would have, if we modeled the algorithm using this function command,
+
+29
+00:03:20,080 --> 00:03:25,000
+we would get four defining equations, depending on which execution path we go into.
+
+30
+00:03:25,140 --> 00:03:35,540
+So if we go through the first recursive call, then we know
+
+31
+00:03:35,540 --> 00:03:39,000
+that DFS of that state
+
+32
+00:03:39,000 --> 00:03:42,940
+will give us DFS of that state after the first update.
+
+33
+00:03:43,560 --> 00:03:45,320
+So this is the first rewrite rule.
+
+34
+00:03:46,140 --> 00:03:49,160
+The second rewrite rule for the second path, and follows the same thing,
+
+35
+00:03:49,300 --> 00:03:54,220
+DFS of state is the state after the second update.
+
+36
+00:03:54,740 --> 00:04:01,200
+And for the return conditions one and two, we have the same thing for the updates done by returns.
+
+37
+00:04:02,340 --> 00:04:10,640
+So basically, every equation here corresponds to an execution path.
+
+38
+00:04:10,840 --> 00:04:20,850
+So every equation corresponds to
+
+39
+00:04:22,800 --> 00:04:25,360
+an execution path,
+
+40
+00:04:26,650 --> 00:04:31,250
+while here, every equation corresponds to a defining, to a recursive case.
+
+41
+00:04:32,290 --> 00:04:33,090
+So that's the first reason.
+
+42
+00:04:33,250 --> 00:04:35,690
+In principle, we get these rewrite rules about the function,
+
+43
+00:04:35,690 --> 00:04:39,670
+and we also get one thing.
+
+44
+00:04:40,230 --> 00:04:46,310
+So all those four rewrite rules, this, this, this, and that condition,
+
+45
+00:04:46,750 --> 00:04:54,770
+are all conditional on the fact that the algorithm terminates on this function ST.
+
+46
+00:04:56,610 --> 00:05:00,710
+So in order for us to use any of these four rewrite rules,
+
+47
+00:05:00,890 --> 00:05:06,370
+we firstly have to make sure that we're only considering states on which the algorithm terminates.
+
+48
+00:05:07,260 --> 00:05:09,780
+Same for computation induction.
+
+49
+00:05:10,280 --> 00:05:12,800
+If you remember, for merge sort, we would have had,
+
+50
+00:05:13,120 --> 00:05:16,540
+computation induction would give us something like this,
+
+51
+00:05:16,680 --> 00:05:20,240
+an induction principle that has two cases, the base case like that,
+
+52
+00:05:20,420 --> 00:05:30,480
+and the step case is for all x, y, x's, y's,
+
+53
+00:05:31,020 --> 00:05:37,270
+if we have the first, we have two base cases corresponding to both recursive calls.
+
+54
+00:05:37,270 --> 00:05:46,700
+So if we have that p of, if we have p of x's
+
+55
+00:05:47,340 --> 00:05:51,840
+and y cons y's,
+
+56
+00:05:54,720 --> 00:06:05,900
+and we also need to have p of
+
+57
+00:06:05,900 --> 00:06:12,760
+x cons x's and y's,
+
+58
+00:06:16,370 --> 00:06:25,570
+then we need to show that p holds, then we need to show that p holds for x cons x's
+
+59
+00:06:25,570 --> 00:06:32,560
+and y cons y's, and both this,
+
+60
+00:06:39,760 --> 00:06:40,260
+both this.
+
+61
+00:06:41,940 --> 00:06:43,780
+So in fact, let me just write it in full.
+
+62
+00:06:44,420 --> 00:06:48,620
+So both actually, both induction hypotheses are conditional on the if and else condition.
+
+63
+00:06:48,800 --> 00:06:57,100
+So if x is smaller than y, or if x is smaller than y,
+
+64
+00:06:57,380 --> 00:06:58,400
+smaller than or equal to y,
+
+65
+00:06:58,400 --> 00:07:06,530
+that implies that p of x's and y cons y's.
+
+66
+00:07:06,530 --> 00:07:08,390
+So if we have that as our first induction hypothesis,
+
+67
+00:07:09,170 --> 00:07:10,790
+and also as a second induction hypothesis,
+
+68
+00:07:11,010 --> 00:07:14,650
+that x is not smaller than or equal to y,
+
+69
+00:07:14,770 --> 00:07:20,190
+implying that p of x cons x's and y is holding.
+
+70
+00:07:21,560 --> 00:07:26,440
+So those two induction hypotheses, induction hypothesis one and induction hypothesis two.
+
+71
+00:07:26,440 --> 00:07:31,300
+Thus, that was the computation induction for merge sort, as we did a couple of weeks ago.
+
+72
+00:07:32,240 --> 00:07:37,380
+So in the case where we define a while loop with the function command,
+
+73
+00:07:38,240 --> 00:07:42,180
+we would get a similar induction hypothesis saying that if we know,
+
+74
+00:07:42,600 --> 00:07:49,200
+so first of all, let's just ignore, ignore, let's just ignore that for now.
+
+75
+00:07:50,520 --> 00:07:56,980
+So we say that if you can show that if you go to the first execution,
+
+76
+00:07:56,980 --> 00:07:58,780
+if you have as an induction hypothesis,
+
+77
+00:07:59,600 --> 00:08:02,940
+as a first induction hypothesis that you go in the first execution path,
+
+78
+00:08:04,060 --> 00:08:12,260
+and the state after the first update will have the property p,
+
+79
+00:08:12,920 --> 00:08:14,440
+and for the second execution path,
+
+80
+00:08:14,660 --> 00:08:17,140
+if you go there and you know that the state,
+
+81
+00:08:17,600 --> 00:08:22,360
+if whenever you go there you know that the state after the second update has the property p,
+
+82
+00:08:22,360 --> 00:08:25,140
+and if from both of those induction hypotheses,
+
+83
+00:08:25,260 --> 00:08:28,660
+you can show that p holds for the original state, st without any update,
+
+84
+00:08:28,740 --> 00:08:32,980
+so before any update, then you have the property holding for any other state.
+
+85
+00:08:33,680 --> 00:08:39,130
+So basically this is, so this is like induction hypothesis one,
+
+86
+00:08:39,890 --> 00:08:46,670
+and this is induction hypothesis two, and then this is the final rule.
+
+87
+00:08:47,810 --> 00:08:51,270
+So we also get this induction, computation induction principle,
+
+88
+00:08:51,270 --> 00:08:54,170
+but there's only one difference, again it has to do with termination.
+
+89
+00:08:54,650 --> 00:09:03,270
+So here we have that DFS, we assume that DFS_dom holds for that state
+
+90
+00:09:03,270 --> 00:09:05,290
+that we're initially reasoning about,
+
+91
+00:09:05,830 --> 00:09:14,890
+and we also assume that it holds for the state we're working on within the step case.
+
+92
+00:09:16,050 --> 00:09:21,050
+And again, this is the second reasoning principle that corresponds to computation induction.
+
+93
+00:09:21,050 --> 00:09:33,050
+So that corresponds to that computation, let me just write something,
+
+94
+00:09:33,530 --> 00:09:38,090
+so p of a and b holds, so this is the computation induction for merge sort,
+
+95
+00:09:38,670 --> 00:09:40,330
+and this is the computation induction for DFS,
+
+96
+00:09:40,810 --> 00:09:43,930
+and for any function that you write using the function command,
+
+97
+00:09:44,050 --> 00:09:45,970
+you will get a computation induction corresponding to that.
+
+98
+00:09:46,710 --> 00:09:50,390
+So now that you have the rewrite rules, the simplification rules,
+
+99
+00:09:50,550 --> 00:09:52,910
+and the computation induction for depth-first search,
+
+100
+00:09:52,910 --> 00:10:00,430
+let's show actually what kind of things we need to prove for depth-first search as final properties.
+
+101
+00:10:02,210 --> 00:10:09,040
+So first of all, let me just show you, so first of all the most important thing is,
+
+102
+00:10:09,960 --> 00:10:18,690
+if you remember for every invariant i, for every invariant i,
+
+103
+00:10:19,150 --> 00:10:22,230
+if you remember we show for that invariant step lemmas.
+
+104
+00:10:23,240 --> 00:10:27,360
+So for every update, the invariant stays holding.
+
+105
+00:10:27,360 --> 00:10:30,040
+So if we already have these lemmas, the step lemmas,
+
+106
+00:10:30,160 --> 00:10:35,660
+like for example the two step lemmas for the invariant that I showed in the beginning of this slide,
+
+107
+00:10:36,980 --> 00:10:40,380
+that the reverse of the stack is always going to be a walk in the graph,
+
+108
+00:10:41,060 --> 00:10:44,480
+so if we have that, then we can use those step lemmas
+
+109
+00:10:44,480 --> 00:10:54,310
+and the computation induction principle to show that if we have the invariant
+
+110
+00:10:54,310 --> 00:10:55,790
+holding for some state,
+
+111
+00:10:55,790 --> 00:10:59,130
+and we know that the algorithm terminates for that state,
+
+112
+00:10:59,410 --> 00:11:08,910
+then from that we know that the invariant holds for the state that comes as output from DFS.
+
+113
+00:11:09,210 --> 00:11:13,290
+So this is not just after one update, not here, this is just DFS of state.
+
+114
+00:11:14,390 --> 00:11:20,330
+So you call DFS of state and then it keeps calling itself recursively and then returns something,
+
+115
+00:11:20,930 --> 00:11:23,850
+and then what we're saying here is that the invariant will hold for that thing,
+
+116
+00:11:23,850 --> 00:11:29,230
+whatever that thing that comes out of the older recursive calls that DFS does.
+
+117
+00:11:32,180 --> 00:11:41,370
+So the proof here will be done using
+
+118
+00:11:41,370 --> 00:11:42,610
+computation induction.
+
+119
+00:11:43,410 --> 00:11:53,760
+So basically we say proof using DFS_induct,
+
+120
+00:11:56,230 --> 00:12:04,530
+and that means we get a base case,
+
+121
+00:12:04,950 --> 00:12:07,470
+no base case, but we get two induction hypotheses,
+
+122
+00:12:07,790 --> 00:12:15,680
+so we get induction hypothesis one, which will be, let's just go and derive it from there,
+
+123
+00:12:15,760 --> 00:12:19,440
+so the induction hypothesis one will be the DFS call, this one,
+
+124
+00:12:19,440 --> 00:12:29,750
+so DFS call, so DFS one cons
+
+125
+00:12:29,750 --> 00:12:46,770
+of a state implies that we have P,
+
+126
+00:12:47,470 --> 00:12:48,700
+the predicate P here,
+
+127
+00:12:49,330 --> 00:12:55,470
+I'm just copying that, to P of the first update, P of DFS,
+
+128
+00:12:56,480 --> 00:13:03,400
+update one of state, and the same, we have also another induction hypothesis,
+
+129
+00:13:04,600 --> 00:13:13,740
+IH2 for the same thing, but with DFS update two of state,
+
+130
+00:13:14,000 --> 00:13:23,220
+and I just want to clarify here where P of a state equals just a statement,
+
+131
+00:13:23,580 --> 00:13:25,200
+the theorem statement that we've proven, so this is P,
+
+132
+00:13:28,750 --> 00:13:35,060
+so P of the state equals DFS dumb state,
+
+133
+00:13:35,060 --> 00:13:44,730
+and the invariant holding for that state implies that
+
+134
+00:13:45,270 --> 00:13:51,740
+invariant holds for DFS of the state,
+
+135
+00:13:52,100 --> 00:13:55,860
+so basically whatever comes out of older cursor calls a DFS on that state.
+
+136
+00:13:56,740 --> 00:14:04,500
+So we say, so here we say, so here we say, so this is basically an induction principle,
+
+137
+00:14:04,500 --> 00:14:14,780
+and the goal is to show that I applies
+
+138
+00:14:16,090 --> 00:14:20,330
+to the DFS of our state,
+
+139
+00:14:21,580 --> 00:14:28,590
+so, sorry, that P applies,
+
+140
+00:14:29,530 --> 00:14:34,950
+not I applies, that P applies to DFS of our state,
+
+141
+00:14:35,530 --> 00:14:41,010
+and given that we have the definition of P like that, what we can do is rewrite the goal,
+
+142
+00:14:41,010 --> 00:14:44,770
+so we have actually extra assumptions in addition to the induction hypothesis,
+
+143
+00:14:45,010 --> 00:14:54,070
+so we have assumption one that DFS dumb of state,
+
+144
+00:14:54,910 --> 00:15:00,470
+and assumption two that I holds for state,
+
+145
+00:15:00,670 --> 00:15:07,130
+and the goal is that I holds for DFS of state,
+
+146
+00:15:08,090 --> 00:15:20,700
+and the way we can finish that proof is by showing
+
+147
+00:15:25,310 --> 00:15:30,770
+that, by unfolding the definition of P here,
+
+148
+00:15:31,590 --> 00:15:41,060
+and unfolding the definition of P also there in the second induction hypothesis,
+
+149
+00:15:41,060 --> 00:15:50,790
+and using those two induction hypotheses to show that I holds for DFS state,
+
+150
+00:15:50,950 --> 00:16:01,180
+and that will be done using the step lemmas that were proved for
+
+151
+00:16:01,180 --> 00:16:03,220
+the invariant I,
+
+152
+00:16:03,480 --> 00:16:10,420
+so assuming, of course, that we have shown that the invariant I has the step lemmas holding for it.
+
+153
+00:16:10,420 --> 00:16:19,860
+So the rest of the proof really is just going to be, so let's
+
+154
+00:16:19,860 --> 00:16:20,920
+take the first,
+
+155
+00:16:24,250 --> 00:16:28,750
+so let's analyze that, let's go through the proof.
+
+156
+00:16:29,010 --> 00:16:31,630
+So we have two cases, so the case, so we have two cases,
+
+157
+00:16:31,890 --> 00:16:37,150
+so for DFS of ST, we have two cases, and we know that we have two cases
+
+158
+00:16:37,150 --> 00:16:45,750
+because we know that DFS of a state is going to be equal to either this or that,
+
+159
+00:16:46,190 --> 00:16:49,890
+or those two states, but I will only consider the recursive cases
+
+160
+00:16:49,890 --> 00:16:53,250
+because they're more, I'll even consider only the first recursive case
+
+161
+00:16:53,250 --> 00:16:58,030
+because that will show the proof, and then you can do the same thing for the other three ones.
+
+162
+00:16:58,670 --> 00:17:05,450
+So we say DFS of state is going to be equal to either this or this or that or that.
+
+163
+00:17:05,450 --> 00:17:10,770
+So what that means is that, okay, so let's just consider case one,
+
+164
+00:17:13,860 --> 00:17:24,730
+where DFS of state equals DFS of DFS update,
+
+165
+00:17:24,830 --> 00:17:29,950
+so this means basically we want to focus on going in the first execution path,
+
+166
+00:17:29,950 --> 00:17:39,290
+so case one is that, and this is if we have DFS call one
+
+167
+00:17:39,290 --> 00:17:41,390
+cons of the state,
+
+168
+00:17:41,670 --> 00:17:45,970
+so that basically all I'm doing here is just taking each one of those cases
+
+169
+00:17:45,970 --> 00:17:50,150
+that come out of the rewrite rule, so these rewrite rules give us some cases
+
+170
+00:17:50,150 --> 00:17:55,230
+that we can use to analyze the goal, so here's the first case,
+
+171
+00:17:55,530 --> 00:18:02,260
+so case one is that, now what we can say here,
+
+172
+00:18:02,260 --> 00:18:11,810
+okay, so now we can say that we have this assumption in the case
+
+173
+00:18:11,810 --> 00:18:16,810
+because there are four cases, so the first case is that DFS call one con applies to state,
+
+174
+00:18:17,250 --> 00:18:22,290
+so we have that, so we can take that, so that's the case assumption,
+
+175
+00:18:22,510 --> 00:18:29,500
+I'll just call that the case assumption, case assumption,
+
+176
+00:18:29,500 --> 00:18:37,070
+so from, let me just call it precisely case one assumption,
+
+177
+00:18:39,070 --> 00:18:47,190
+so from the induction hypothesis and case one assumption,
+
+178
+00:18:49,620 --> 00:18:52,520
+we have from induction hypothesis one and case one assumption,
+
+179
+00:18:53,140 --> 00:19:02,420
+we have that P holds for DFS
+
+180
+00:19:02,420 --> 00:19:06,280
+update one of that state,
+
+181
+00:19:06,990 --> 00:19:14,990
+and from that,
+
+182
+00:19:19,240 --> 00:19:28,280
+and from the definition of P and
+
+183
+00:19:28,600 --> 00:19:35,620
+step lemma one for the invariant,
+
+184
+00:19:36,980 --> 00:19:47,550
+we have that from
+
+185
+00:19:47,550 --> 00:19:51,470
+the definition of P and the step lemma one of the invariant,
+
+186
+00:19:51,470 --> 00:20:00,930
+we have that, so from the definition of P and the step lemma one for the invariant,
+
+187
+00:20:01,610 --> 00:20:11,000
+and also the fact and assumptions here, those two assumptions,
+
+188
+00:20:11,500 --> 00:20:13,260
+assumption one and two,
+
+189
+00:20:14,570 --> 00:20:19,150
+or sorry, an assumption two, not one and two, we need just assumption two,
+
+190
+00:20:19,470 --> 00:20:35,870
+which is that the invariant holds for the current state, so assumption two only, we have
+
+191
+00:20:37,150 --> 00:20:56,670
+that, we have that simply I holds, sorry,
+
+192
+00:20:56,750 --> 00:20:58,070
+let me just do this a bit slowly,
+
+193
+00:20:58,330 --> 00:21:05,670
+a bit slowly, right, so we have, so now we showed that,
+
+194
+00:21:05,690 --> 00:21:14,410
+we showed that from the first induction hypothesis, we have that P holds for DFS update state,
+
+195
+00:21:14,410 --> 00:21:24,330
+okay, we also can show that we have, we also have that I holds for the
+
+196
+00:21:24,330 --> 00:21:25,630
+state after the first update,
+
+197
+00:21:26,230 --> 00:21:35,280
+because from I step lemma one,
+
+198
+00:21:36,660 --> 00:21:38,020
+so from I step lemmas,
+
+199
+00:21:38,140 --> 00:21:41,480
+which are just the lemmas that we proved for that invariant, whatever the invariant is,
+
+200
+00:21:41,480 --> 00:21:51,210
+and P and assumption two, because
+
+201
+00:21:51,210 --> 00:21:53,930
+we know that if the invariant holds for the initial state,
+
+202
+00:21:54,030 --> 00:21:57,530
+then it will hold for the state after the first update,
+
+203
+00:21:59,500 --> 00:22:06,510
+and so this is just, let me just correct that, update one of state,
+
+204
+00:22:08,640 --> 00:22:13,140
+and okay, and then from one and two, so from I and double I,
+
+205
+00:22:21,970 --> 00:22:34,750
+we have from I and double I in definition
+
+206
+00:22:34,750 --> 00:22:48,580
+of P, we have that P holds,
+
+207
+00:22:51,190 --> 00:23:01,820
+we have that, sorry, we have that I holds for DFS state,
+
+208
+00:23:12,720 --> 00:23:20,300
+so that finished case one, and then you do the same for cases two, three, and four,
+
+209
+00:23:20,300 --> 00:23:23,060
+and finish them one by one like that, so it's extremely systematic,
+
+210
+00:23:24,170 --> 00:23:29,470
+and then you can, so basically you can apply these lemmas for,
+
+211
+00:23:30,670 --> 00:23:34,010
+you can apply these proofs for any, for all invariants,
+
+212
+00:23:34,110 --> 00:23:41,310
+like for example you can apply it for our invariant on the vwalk,
+
+213
+00:23:41,750 --> 00:23:46,210
+on the walk which was, which is the first invariant we discussed here,
+
+214
+00:23:48,710 --> 00:23:51,730
+this one, stack_walk,
+
+215
+00:23:51,730 --> 00:23:59,140
+so that invariant just says that the inverse, the reverse of the stack is vwalk,
+
+216
+00:23:59,340 --> 00:24:07,210
+and if we apply this approach, this, if we apply this method to I,
+
+217
+00:24:07,790 --> 00:24:14,470
+where I equals that invar_stack_walk,
+
+218
+00:24:16,760 --> 00:24:25,590
+we can get then that if we have our initial state and apply depth-first search to it,
+
+219
+00:24:25,590 --> 00:24:28,230
+and it keeps calling itself recursively and returns something,
+
+220
+00:24:28,690 --> 00:24:30,590
+and then we get the stack of whatever comes out of that,
+
+221
+00:24:30,670 --> 00:24:34,190
+and then we reverse it, then we know that this thing is going to be a walk in the graph,
+
+222
+00:24:34,810 --> 00:24:40,070
+and this is, so basically this would show us that the final property that we want from,
+
+223
+00:24:43,080 --> 00:24:47,260
+from the algorithm which is that it returns to us valid walks in the graph,
+
+224
+00:24:47,260 --> 00:24:51,720
+holds by showing that invariant, the step lemmas for the invariant,
+
+225
+00:24:51,760 --> 00:24:55,180
+and then using competition induction, using DFS_induct here,
+
+226
+00:24:55,180 --> 00:25:01,680
+to show that invariant would hold for any call of the algorithm,
+
+227
+00:25:01,680 --> 00:25:08,960
+regardless of, for any call of the algorithm from the beginning to the end,
+
+228
+00:25:08,960 --> 00:25:10,880
+not just in one computation step,
+
+229
+00:25:11,340 --> 00:25:17,520
+and from that we know that vwalk of the reverse of the stack will hold for,
+
+230
+00:25:17,720 --> 00:25:23,220
+again, whatever the algorithm returns after all of its execution, not just after one step.
+
+231
+00:25:23,380 --> 00:25:28,340
+And this is basically how you can prove a property for a final state of the algorithm.
+
+232
+00:25:29,640 --> 00:25:34,900
+So, to summarize, we did quite a few concepts today.
+
+233
+00:25:35,400 --> 00:25:40,400
+So we did loop invariants and what are they, and with the termination proof,
+
+234
+00:25:41,500 --> 00:25:45,800
+how do we prove that an algorithm terminates for, which is,
+
+235
+00:25:46,320 --> 00:25:48,880
+so how do we prove an algorithm that is modeled as a while program,
+
+236
+00:25:50,100 --> 00:25:53,240
+sorry, an algorithm which is informally modeled as a while program,
+
+237
+00:25:53,240 --> 00:25:56,800
+but is modeled as a recursive program, how do we prove that it terminates,
+
+238
+00:25:56,900 --> 00:25:58,400
+and lastly, how do we prove it correct.
+
+239
+00:26:00,200 --> 00:26:03,320
+So, that's all, and I hope to see you in the in-person lecture
+
+240
+00:26:03,320 --> 00:26:08,300
+to do some actual exercises in Isabelle about that, to make concepts a bit clearer.
+
+241
+00:26:09,930 --> 00:26:10,550
+Thank you very much.
+
