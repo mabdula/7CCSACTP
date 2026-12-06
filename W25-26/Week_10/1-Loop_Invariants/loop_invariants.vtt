@@ -1,0 +1,1427 @@
+WEBVTT
+
+
+1
+00:00:01.230 --> 00:00:11.210
+Hello, everyone. Welcome to the last and 10th week of this module.
+
+2
+00:00:14.250 --> 00:00:23.470
+As you remember by now, we have spent nine weeks already on interactive theorem proving and its applications
+
+3
+00:00:23.470 --> 00:00:26.090
+to the verification of algorithms and software.
+
+4
+00:00:27.310 --> 00:00:32.290
+In the first five weeks, we covered the foundations of theorem proving in Isabelle,
+
+5
+00:00:32.290 --> 00:00:38.730
+a theorem prover. And in the last, from week six to week nine,
+
+6
+00:00:38.810 --> 00:00:42.770
+we have covered different aspects of verification.
+
+7
+00:00:42.770 --> 00:00:49.730
+So we talked about how to verify functional programs, recursive function programs, like sorting,
+
+8
+00:00:49.890 --> 00:00:54.410
+and how to reason about data structures and efficient implementations of them, like, for example,
+
+9
+00:00:54.510 --> 00:01:02.910
+2-3 trees. And also we talked about abstract data types and how to implement algorithms, which use
+
+10
+00:01:07.060 --> 00:01:15.340
+external implementations of relatively complicated mathematical structures, like sets and maps and directed graphs.
+
+11
+00:01:16.380 --> 00:01:20.500
+And so in this week, we will cover the last topic that I want us to cover for this module,
+
+12
+00:01:20.680 --> 00:01:32.460
+which is proving theorems about algorithms, which would naturally be modeled as while loops in
+
+13
+00:01:32.460 --> 00:01:33.940
+Isabelle. So theorems, of course,
+
+14
+00:01:33.940 --> 00:01:36.800
+correctness, for example, and then they terminate and so on.
+
+15
+00:01:37.720 --> 00:01:46.760
+So our example will mainly be a depth-first search, which is the graph algorithm that
+
+16
+00:01:46.760 --> 00:01:56.560
+we did last week. So this, so last week we thought we learned how to model it in Isabelle using abstract
+
+17
+00:01:57.080 --> 00:02:06.000
+data types and implement directed graphs. And this week we're going to be studying how to prove facts about algorithms.
+
+18
+00:02:06.000 --> 00:02:10.420
+So we'll cover three main topics. So I will cover firstly, I want to introduce you to something,
+
+19
+00:02:10.760 --> 00:02:21.120
+the so-called loop invariants, which I assume you might have heard about if you have done the programming languages design
+
+20
+00:02:21.120 --> 00:02:28.020
+paradigms module. And then I will talk about how to prove termination for the depth-first search algorithm.
+
+21
+00:02:28.060 --> 00:02:30.840
+And then lastly, I'll talk about how to prove correctness.
+
+22
+00:02:32.600 --> 00:02:36.480
+So let me just very quickly remind you of depth-first search.
+
+23
+00:02:36.480 --> 00:02:44.760
+As we did it in week nine. So depth-first search, as we did it in week nine, we have modeled it as a recursive function.
+
+24
+00:02:46.530 --> 00:02:58.600
+The function is called depth-first search and it takes a program state which corresponds to the different state variables in the program.
+
+25
+00:02:58.600 --> 00:03:07.880
+And it returns another program state, which is a modification of that state after the algorithm
+
+26
+00:03:07.880 --> 00:03:15.120
+has run and done some computations and modifying a lot of the variables of the algorithm.
+
+27
+00:03:15.120 --> 00:03:19.760
+And in that case, the particular case, the algorithm had a couple of variables.
+
+28
+00:03:20.240 --> 00:03:26.580
+So the stack had a variable called stack and a variable called seen,
+
+29
+00:03:26.980 --> 00:03:31.540
+which is a set of seen vertices and a variable called return, which is just what we return.
+
+30
+00:03:31.540 --> 00:03:36.580
+And this can take two values, either the target vertex is reachable from the source or not.
+
+31
+00:03:37.320 --> 00:03:41.640
+And we did that, of course, within the locale. But I'm not going to be talking about the locale here again,
+
+32
+00:03:41.640 --> 00:03:49.380
+because the main topic here is how to prove an algorithm, which one would traditionally write as a while loop.
+
+33
+00:03:49.380 --> 00:03:53.480
+But, but that's modeled here in Isabelle as a recursive function.
+
+34
+00:03:53.640 --> 00:03:56.300
+How would one prove something about it?
+
+35
+00:03:58.200 --> 00:04:08.180
+So if you remember also, the algorithm had basically
+
+36
+00:04:08.180 --> 00:04:15.340
+two cases and it says, and it's reason about the stack.
+
+37
+00:04:15.340 --> 00:04:23.140
+So if the stack is not empty, so you check the stack variable of the, uh, so you say, if stack of state is not empty,
+
+38
+00:04:23.580 --> 00:04:28.340
+so case stack of state of an empty list like that, you do some things.
+
+39
+00:04:28.520 --> 00:04:36.500
+If it is empty, then you know that your search algorithm is done and then you return that the target is not reachable.
+
+40
+00:04:36.800 --> 00:04:38.640
+But if it is not empty, then you do the following.
+
+41
+00:04:38.640 --> 00:04:44.180
+You check if the top of the stack is the target, then you say it's reachable, return reachable.
+
+42
+00:04:44.880 --> 00:04:52.930
+And if the top of the, if the head of the stack is not the target vertex,
+
+43
+00:04:53.310 --> 00:04:54.790
+then we still continue the search.
+
+44
+00:04:54.790 --> 00:04:59.950
+So we check if there is another neighbor, and then if there is such a neighbor, we select it.
+
+45
+00:05:00.270 --> 00:05:07.270
+And then we say, and then we add that neighbor that we have selected, that arbitrary neighbor that we have selected as a head of the
+
+46
+00:05:07.270 --> 00:05:10.310
+new stack and insert it in the set of seen vertices.
+
+47
+00:05:10.980 --> 00:05:15.940
+And if it doesn't have neighbors, we just pop that vertex V here.
+
+48
+00:05:16.220 --> 00:05:21.240
+We pop that V from the stack and the new stack is just the tail of the stack instead of, uh,
+
+49
+00:05:21.620 --> 00:05:25.740
+instead of adding here another vertex set, which is another, which is a neighbor here.
+
+50
+00:05:25.860 --> 00:05:35.240
+We don't add anything because we don't have any more neighbors. So as you can see, the algorithm has a couple of recursive,
+
+51
+00:05:35.660 --> 00:05:39.460
+uh, two recursive paths, uh, two recursive execution paths.
+
+52
+00:05:39.460 --> 00:05:44.460
+The first one is here, which is when you find a neighbor. And the second one is there, which is when you,
+
+53
+00:05:44.600 --> 00:05:47.560
+when there's no neighbor, but you still have, but you may still have a stack.
+
+54
+00:05:47.660 --> 00:05:55.080
+So those are two recursive paths and you have two termination paths, which are both equivalent to returning something in,
+
+55
+00:05:55.080 --> 00:05:56.420
+in, in a normal programming language.
+
+56
+00:05:57.220 --> 00:06:02.020
+And those two termination paths are here where you return NotReachable or here where you return Reachable.
+
+57
+00:06:02.600 --> 00:06:09.080
+Okay. So, um, this week, as I said, uh,
+
+58
+00:06:09.080 --> 00:06:18.100
+we will talk about, uh, techniques to prove properties of depth-first search such as sound and complete and so
+
+59
+00:06:18.100 --> 00:06:19.700
+on that we discussed last time.
+
+60
+00:06:21.300 --> 00:06:26.400
+And before I do that, I want us to introduce some notation first, which is also in Isabelle.
+
+61
+00:06:26.400 --> 00:06:31.220
+And I, and I advise you to whenever you, if you would ever have to model an algorithm that is as,
+
+62
+00:06:31.700 --> 00:06:40.070
+that is non-trivial, like for example, depth-first search or something like that, I would, I would always advise you to,
+
+63
+00:06:40.070 --> 00:06:43.050
+to, to, to, to follow this approach in modeling it.
+
+64
+00:06:43.390 --> 00:06:47.720
+So basically you firstly see how many calls do we have?
+
+65
+00:06:47.760 --> 00:06:52.720
+So here we have, as I said, we have two recursive calls, one where, where, uh, where, where,
+
+66
+00:06:52.720 --> 00:06:54.460
+where V has a, has an unseen neighbor.
+
+67
+00:06:54.460 --> 00:06:59.420
+And then basically we push that neighbor to the stack and add that neighbor to the set of seen vertices.
+
+68
+00:06:59.580 --> 00:07:05.160
+And when, when, when V has no unseen neighbors, you just pop V from the stack and that's all you do.
+
+69
+00:07:06.220 --> 00:07:14.730
+So those are two recursive calls and two return, uh, two return execution paths of the algorithm.
+
+70
+00:07:14.730 --> 00:07:22.110
+So the modeling approach that I wanted to tell you is that for every path, one of those execution paths,
+
+71
+00:07:22.210 --> 00:07:31.030
+either the two recursive ones or the two non-recursive ones, we want to define a predicate that characterizes the conditions in which
+
+72
+00:07:31.030 --> 00:07:35.800
+we go into that, uh, execution path.
+
+73
+00:07:35.800 --> 00:07:43.620
+So for instance, going into recursive, into recursive call number two, what are the conditions on the state that,
+
+74
+00:07:43.860 --> 00:07:47.620
+what are the conditions that have to apply to the state in order for us to go into that execution path?
+
+75
+00:07:47.620 --> 00:07:57.300
+So as I said, we have, there has to be some V and some, some list called stack_tl such that that
+
+76
+00:07:57.300 --> 00:07:59.680
+vertex is not the target.
+
+77
+00:08:00.460 --> 00:08:06.820
+Okay. And such that the neighborhood of that vertex, uh,
+
+78
+00:08:06.840 --> 00:08:13.080
+minus the set of seen vertices, so the set of unseen neighbors of that vertex is empty.
+
+79
+00:08:13.080 --> 00:08:15.900
+So this is basically the second execution path in this table.
+
+80
+00:08:16.920 --> 00:08:22.910
+And, uh, and, and, and, and the stack of the whole state is the same as V cons stack_tl.
+
+81
+00:08:23.110 --> 00:08:29.050
+So these are the conditions, these are the logical conditions that would let us go into this execution path number two.
+
+82
+00:08:29.710 --> 00:08:36.030
+And you can, you can see how this was, was computed by just checking that, uh,
+
+83
+00:08:36.370 --> 00:08:37.490
+program again.
+
+84
+00:08:37.490 --> 00:08:43.390
+So we say, so the first condition is that the stack is not empty.
+
+85
+00:08:43.490 --> 00:08:50.600
+So this is number one. And then, uh, recursive path number two is, uh, we go here.
+
+86
+00:08:50.640 --> 00:08:57.220
+So this is, this means we go there. So this means that we have not like this thing,
+
+87
+00:08:57.380 --> 00:08:59.520
+this if and else is, is, is not true.
+
+88
+00:08:59.520 --> 00:09:06.000
+So condition number two is that the, the, that neighborhood, the,
+
+89
+00:09:06.000 --> 00:09:10.020
+the unseen neighbors of V, uh, is empty.
+
+90
+00:09:10.120 --> 00:09:11.220
+So there are no unseen neighbors.
+
+91
+00:09:12.250 --> 00:09:18.470
+So those are the two conditions. And also that this,
+
+92
+00:09:18.470 --> 00:09:21.430
+we here, we're, we're in the else path of that if.
+
+93
+00:09:21.430 --> 00:09:28.190
+So we were saying we're, we're, uh, we know when we're at this execution path, the second execution,
+
+94
+00:09:28.350 --> 00:09:35.750
+the second recursive call that this if then else call, uh, the condition of the if was not,
+
+95
+00:09:35.750 --> 00:09:38.190
+uh, is not, does not hold.
+
+96
+00:09:38.270 --> 00:09:45.660
+So that means that we're in the else. So that means that the third thing is that V is not equal to T.
+
+97
+00:09:46.140 --> 00:09:51.520
+So those are the three conditions that we have that we, uh, if we go into that second recursive call,
+
+98
+00:09:51.520 --> 00:09:58.310
+and those two, uh, three conditions are expressed here as, as you can see, uh,
+
+99
+00:09:58.910 --> 00:10:02.630
+one and, uh, two and three conditions.
+
+100
+00:10:03.080 --> 00:10:09.160
+Okay. So the first, so as I said, the first modeling choice is that I want us to have, um,
+
+101
+00:10:10.040 --> 00:10:16.250
+and, uh, like I would like you to always write down, uh, for every state,
+
+102
+00:10:16.250 --> 00:10:23.010
+for every execution path of the program, or in other words, for every execution path of the while loop that you've modeled as a recursive program in Isabelle.
+
+103
+00:10:23.010 --> 00:10:30.230
+Every, each one of them just give it a, um, a predicate that characterizes whatever holds while,
+
+104
+00:10:32.210 --> 00:10:38.420
+whatever holds at the point you embark on that recursive call or that execution path.
+
+105
+00:10:38.480 --> 00:10:48.260
+The second thing I want us to do is a function that denotes how the state was updated when,
+
+106
+00:10:49.000 --> 00:10:58.480
+before, just until, uh, was updated, um, by the time it was passed as an argument to the recursive call.
+
+107
+00:10:58.480 --> 00:11:06.370
+So let's just go back there again. So here in that recursive call, if you see we have that,
+
+108
+00:11:06.750 --> 00:11:11.050
+um, that in the recursive call, we call again DFS, which is this.
+
+109
+00:11:11.130 --> 00:11:17.770
+So we call DFS again recursively, but we don't give it, instead of giving it just state, we give it state with some modifications.
+
+110
+00:11:17.770 --> 00:11:23.830
+So here we add, we, we say that the stack, the new stack is just stack tail, stack_tl,
+
+111
+00:11:24.270 --> 00:11:33.350
+this, this, this variable, uh, which is, uh, which means that we have removed, we have popped V from the initial stack of the state,
+
+112
+00:11:33.450 --> 00:11:35.710
+uh, and the starting stack of the state.
+
+113
+00:11:35.710 --> 00:11:38.770
+And then, and then, uh, we're working with a smaller stack.
+
+114
+00:11:39.010 --> 00:11:46.510
+So with the tail of the stack. So for every execution path, we also want to have an update function that denotes what happened.
+
+115
+00:11:46.510 --> 00:11:57.530
+Uh, so update function, so this is update function denoting,
+
+116
+00:11:59.220 --> 00:12:10.610
+um, what, uh, what updates happened to the
+
+117
+00:12:10.610 --> 00:12:20.080
+state by the end of that path, by the end of
+
+118
+00:12:20.080 --> 00:12:21.520
+execution path number two.
+
+119
+00:12:25.560 --> 00:12:31.920
+So, so now for every execution path, we would have a condition, uh,
+
+120
+00:12:32.260 --> 00:12:34.120
+uh, predicate and an update function.
+
+121
+00:12:34.400 --> 00:12:41.280
+And so this would also apply to call number one. So we'd have like DFS calls number one, and,
+
+122
+00:12:41.360 --> 00:12:44.860
+uh, so DFS calls number one and update number one.
+
+123
+00:12:44.860 --> 00:12:52.280
+And for the return, two return calls to return conditions and return one update, update that happens at the return and the same for,
+
+124
+00:12:52.420 --> 00:12:58.750
+um, the return two and the, and the, um,
+
+125
+00:12:59.780 --> 00:13:03.840
+and then the update for return two and the condition for entering return two.
+
+126
+00:13:03.840 --> 00:13:13.340
+So now that I have introduced you to the notations in Isabelle of how to model an algorithm and also how to model
+
+127
+00:13:13.340 --> 00:13:20.450
+some, uh, like how, how, how to come up with some principles to reason about it,
+
+128
+00:13:20.510 --> 00:13:24.150
+like these, um, um, conditions and update functions.
+
+129
+00:13:24.750 --> 00:13:29.270
+I will introduce you to the most important concept actually about proving a while loop correct,
+
+130
+00:13:29.270 --> 00:13:33.130
+uh, in, in a formal system, whether it's Isabelle or any other theorem prover.
+
+131
+00:13:33.130 --> 00:13:41.900
+So basically the, that concept is called a loop invariant, and you might have heard about it if you've done the module,
+
+132
+00:13:42.000 --> 00:13:49.320
+for instance, programming languages, design paradigms or other verification software verification modules.
+
+133
+00:13:51.240 --> 00:13:55.820
+So if we say so, so if we have a loop invariant, what does that mean?
+
+134
+00:13:56.100 --> 00:14:05.850
+What, what, what we're talking about is that we're talking about a property of the program state such that if
+
+135
+00:14:05.850 --> 00:14:14.030
+that property holds before the loop body executes, then it is preserved after the loop body executes.
+
+136
+00:14:14.030 --> 00:14:19.910
+And, and let's just take a very simple while loop as an example.
+
+137
+00:14:20.410 --> 00:14:25.590
+So for instance, here we have that while loop that, that decrements X and increments Y.
+
+138
+00:14:25.990 --> 00:14:33.010
+So we can say that an invariant, so first of all, the state here, we can define the program state here as,
+
+139
+00:14:33.830 --> 00:14:44.970
+um, as a, as a record with say
+
+140
+00:14:44.970 --> 00:14:48.410
+X as an add and Y as an add.
+
+141
+00:14:48.410 --> 00:14:54.830
+So the two variables that we care about that, that, that change, um, and then,
+
+142
+00:14:54.830 --> 00:15:04.930
+so, and so for example, one invariant of that state would be defined as follows.
+
+143
+00:15:04.930 --> 00:15:13.920
+So X plus Y, or sorry, um, let me just write that to be consistent.
+
+144
+00:15:13.920 --> 00:15:16.860
+So invariant of that, of a state of that type.
+
+145
+00:15:17.040 --> 00:15:24.030
+So this is a type, so this is a type, the type of a state is just a record with an X and a Y in it.
+
+146
+00:15:24.250 --> 00:15:34.040
+And then we say an invariant of a state of that type would be that X of state plus Y of state
+
+147
+00:15:34.170 --> 00:15:42.350
+equals, sorry, we also have an, uh, we have an N here, although the N doesn't change, but I'll just assume it's part of the state.
+
+148
+00:15:43.250 --> 00:15:47.860
+And this and that equals N of state.
+
+149
+00:15:48.440 --> 00:15:57.510
+So here we're saying that an invariant of a state of this type for that loop is that X of state
+
+150
+00:15:57.510 --> 00:15:59.230
+plus Y of state equals N of state.
+
+151
+00:15:59.230 --> 00:16:08.500
+All right. And what I am, why is this an invariant is because if we have that the invariant
+
+152
+00:16:08.500 --> 00:16:18.200
+hold for a state, then from that we can prove that
+
+153
+00:16:18.200 --> 00:16:24.220
+the invariant hold for an updated version of that state.
+
+154
+00:16:24.220 --> 00:16:33.370
+So what are the updates that we do here? So we change, um, the X to be X minus
+
+155
+00:16:33.370 --> 00:16:39.330
+one, and we change the Y to be Y plus one.
+
+156
+00:16:39.510 --> 00:16:45.140
+So this is the notation of the records, if you remember. So here we say, okay, so if an invariant,
+
+157
+00:16:45.140 --> 00:16:50.200
+if the invariant holds for a state before the loop, then that invariant holds for the state after the loop,
+
+158
+00:16:50.260 --> 00:16:55.980
+which is, which is, which means that they, which is the state after doing those two modifications to X and Y.
+
+159
+00:16:55.980 --> 00:17:02.760
+And the proof for that is really, um, almost a triviality.
+
+160
+00:17:02.880 --> 00:17:10.280
+So let's just, um, so the proof will be, okay, so if we have X,
+
+161
+00:17:10.900 --> 00:17:19.980
+so the, from, from the assumption, we have that X of state plus Y of
+
+162
+00:17:19.980 --> 00:17:23.460
+state, which is the, which is the given one, and I'll just call this new state.
+
+163
+00:17:23.490 --> 00:17:27.810
+I'll just call this S T prime, the modified state.
+
+164
+00:17:28.720 --> 00:17:32.320
+So the X of state plus Y of state equals N of state.
+
+165
+00:17:33.820 --> 00:17:44.180
+And, uh, what we want to show, what
+
+166
+00:17:44.180 --> 00:17:52.790
+we want to show is that also, so this is the assumption, so here the assumption,
+
+167
+00:17:53.660 --> 00:17:55.340
+the assumption corresponds to this.
+
+168
+00:17:55.340 --> 00:18:02.470
+And what we want to show is that X of S T prime goal,
+
+169
+00:18:03.610 --> 00:18:13.150
+so actually, so I'll just say X of S T prime plus Y of S T prime equals N of S T prime.
+
+170
+00:18:13.150 --> 00:18:19.240
+So this is the goal for the modified state and the proof will just be,
+
+171
+00:18:19.670 --> 00:18:25.350
+as usual, I'll just take that left hand side and try to go to that right side using that assumption.
+
+172
+00:18:25.350 --> 00:18:34.520
+So I'll just say X of S T prime plus Y of S T prime equals X
+
+173
+00:18:34.520 --> 00:18:41.500
+of S T, the old state minus one, plus Y of,
+
+174
+00:18:43.280 --> 00:18:46.200
+uh, because this is, we're talking here about after the, the loop body executes,
+
+175
+00:18:46.200 --> 00:18:55.610
+X of S T plus one, because we increment Y by one, which is going to be equal to X of
+
+176
+00:18:55.610 --> 00:19:02.950
+S T plus Y of S T, because this one cancel that minus one cancel the plus one,
+
+177
+00:19:02.950 --> 00:19:20.650
+which is going to be N of S T from the assumption. And then
+
+178
+00:19:20.650 --> 00:19:29.590
+that's going to be N of S T prime because N did not change during that while loop.
+
+179
+00:19:30.150 --> 00:19:36.980
+So this, so that means that now we have that indeed, if that invariant holds for the state,
+
+180
+00:19:37.100 --> 00:19:42.580
+for a state, it will also hold for the updated state for that while loop, which means that this is N.
+
+181
+00:19:42.580 --> 00:19:48.820
+So, which means that, um, that, that, uh,
+
+182
+00:19:48.820 --> 00:19:59.070
+from that we can conclude then invar is an invariant
+
+183
+00:19:59.870 --> 00:20:05.200
+of, uh, the while loop that we have there.
+
+184
+00:20:06.760 --> 00:20:13.150
+So now, so let's just try to make that concept concrete for, for depth-first search.
+
+185
+00:20:13.470 --> 00:20:20.570
+So if we have, so, so, so again, as I said, the invariant will take the mental take as a,
+
+186
+00:20:20.570 --> 00:20:23.570
+as state as an argument and return to you.
+
+187
+00:20:23.690 --> 00:20:32.890
+So it's a property of states and what you, what you want to show, if you want to show that some invariant holds for say the depth
+
+188
+00:20:32.890 --> 00:20:35.130
+first search, it has to hold.
+
+189
+00:20:35.130 --> 00:20:41.120
+Uh, so let's go back there to the definition of depth-first search.
+
+190
+00:20:42.120 --> 00:20:48.800
+Uh, so if, if you want to say that invariant holds for depth-first search, we have to say that it holds for,
+
+191
+00:20:49.640 --> 00:20:52.340
+uh, after the execution.
+
+192
+00:20:52.580 --> 00:21:01.170
+So I'm clear that, or maybe I would just say it like this after the execution of that body, that while loop.
+
+193
+00:21:01.170 --> 00:21:08.780
+Okay. Um, so where's the while loop here is actually, um,
+
+194
+00:21:09.920 --> 00:21:13.100
+the, um, that highlighted part.
+
+195
+00:21:13.100 --> 00:21:20.320
+So only if the stack is not empty, this is when we enter the while loop, uh, in the, in the pseudocode.
+
+196
+00:21:20.320 --> 00:21:25.400
+And that means, and in the recursive definition that corresponds to this bit that I have just,
+
+197
+00:21:25.400 --> 00:21:26.860
+uh, labeled there.
+
+198
+00:21:26.860 --> 00:21:32.940
+So we want to say that an invariant, so, so when we want to prove an invariant for depth-first search,
+
+199
+00:21:33.060 --> 00:21:39.180
+we want to show that it's an invariant, um, across the steps that are covered by this.
+
+200
+00:21:39.320 --> 00:21:46.940
+Which means that if you have a property holding here before the while loop executes or before the recursive function executes,
+
+201
+00:21:47.520 --> 00:21:52.220
+then that property will also hold after the while loop executes.
+
+202
+00:21:52.220 --> 00:22:01.660
+Which means that either in, um, um,
+
+203
+00:22:02.760 --> 00:22:09.970
+either in the recursive call, so there, so in the first recursive call,
+
+204
+00:22:10.290 --> 00:22:18.840
+which is, which means, or in that recursive call, or it will also hold,
+
+205
+00:22:19.510 --> 00:22:23.750
+um, after, uh, in the non-recursive call, which is when we return.
+
+206
+00:22:23.750 --> 00:22:31.330
+So basically, if we want to say that the invariant holds after the while loop, that means that it holds,
+
+207
+00:22:31.770 --> 00:22:38.460
+um, that it holds, um, in all possible execution paths of that while loop.
+
+208
+00:22:38.780 --> 00:22:44.580
+So what that means is that instead of having to prove it, to prove an invariant being an invariant for the whole of the while loop,
+
+209
+00:22:44.640 --> 00:22:48.080
+we can prove it separately for every execution path.
+
+210
+00:22:48.080 --> 00:22:56.070
+So, so we say a step, we prove a step lemma for recursive path, so we say if the condition,
+
+211
+00:22:56.470 --> 00:23:01.570
+the call one condition holds for a state, which means that if we're going to go into the first execution path,
+
+212
+00:23:01.570 --> 00:23:08.650
+and if the invariant i holds for the initial state before we enter the while loop,
+
+213
+00:23:08.970 --> 00:23:16.390
+then that invariant also will hold, so i will hold for the state after being updated by the update function number one,
+
+214
+00:23:16.430 --> 00:23:17.910
+which corresponds to the execution path one.
+
+215
+00:23:17.910 --> 00:23:27.020
+And then we do that for the execution path number two, and then we don't actually need to even do
+
+216
+00:23:27.020 --> 00:23:33.580
+it for the return paths in this particular case of depth-first search,
+
+217
+00:23:33.640 --> 00:23:38.740
+because all what the return paths do, which are non-recursive calls, is that they just change that variable,
+
+218
+00:23:38.900 --> 00:23:43.180
+which is really not relevant for any invariant.
+
+219
+00:23:43.180 --> 00:23:49.400
+So it just returns return, it just sets return, and all our invariants are going to be about either the stack,
+
+220
+00:23:50.580 --> 00:23:55.100
+so it's going to be about the stack, or the set of stack, or the set of seen vertices.
+
+221
+00:23:56.900 --> 00:24:04.760
+Okay, so now that we have, so that's number one for the invariants of depth-first search,
+
+222
+00:24:06.390 --> 00:24:14.820
+and now I hope that you can kind of grasp what the notion of a program or while loop invariant is.
+
+223
+00:24:14.820 --> 00:24:24.480
+Okay, now let's say we prove that indeed an invariant holds for every iteration,
+
+224
+00:24:24.660 --> 00:24:30.600
+and the invariant holds for the while loop, so meaning that every iteration, if the invariant holds before the iteration starts,
+
+225
+00:24:30.720 --> 00:24:32.440
+then it will continue holding after it stops.
+
+226
+00:24:32.440 --> 00:24:38.500
+That means that if the iteration, if the invariant holds before say,
+
+227
+00:24:38.820 --> 00:24:48.140
+before this while loop, it will hold until we
+
+228
+00:24:48.390 --> 00:24:54.810
+get out of the while loop, because every iteration, we have the, every iteration we know that it preserves the invariant.
+
+229
+00:24:54.810 --> 00:25:02.290
+So if we have it before we enter the while loop here, then it will continue to still hold because it was always preserved by every
+
+230
+00:25:02.290 --> 00:25:04.630
+single iteration until we got out of the while loop there.
+
+231
+00:25:04.630 --> 00:25:11.950
+So that's, so that means that we can, if we want to prove a property about a while program,
+
+232
+00:25:12.450 --> 00:25:21.550
+or about the value it returns, the, probably the, well, it's almost always the only way to prove it is by proving some
+
+233
+00:25:21.550 --> 00:25:24.090
+sort of invariant that implies this property in the end,
+
+234
+00:25:24.630 --> 00:25:29.610
+and then we show that this invariant is an invariant of the while loop, and then by the argument that I just mentioned,
+
+235
+00:25:29.790 --> 00:25:37.210
+which I will make formal in a few slides, we make, we know that if the invariant is preserved by every single iteration,
+
+236
+00:25:37.350 --> 00:25:42.670
+then it will be preserved by all the iterations, because it's preserved by each one of them separately.
+
+237
+00:25:45.740 --> 00:25:51.040
+Also, another thing that I wanted to say is that if we know that there is more than one invariant,
+
+238
+00:25:52.920 --> 00:25:59.370
+we can assume, we can assume them to prove each other, because when you're saying,
+
+239
+00:25:59.490 --> 00:26:02.490
+okay, we have an invariant number one and invariant number two and invariant number three.
+
+240
+00:26:02.490 --> 00:26:07.190
+So if we say, for example, if we, for example, say, okay, we have invariant one, we want to prove invariant one,
+
+241
+00:26:07.310 --> 00:26:14.020
+invariant two, invariant three, well, we can show that, for instance, in DFS call one,
+
+242
+00:26:14.620 --> 00:26:20.860
+if DFS call one holds for a state, and we have invariant one for that state,
+
+243
+00:26:21.240 --> 00:26:30.750
+and we have invariant two for that state, then we have
+
+244
+00:26:30.750 --> 00:26:36.030
+this invariant, that invariant say one holds for the state,
+
+245
+00:26:36.030 --> 00:26:42.760
+after being updated with our first update function,
+
+246
+00:26:42.980 --> 00:26:49.930
+and so on. And for the, for maybe for invariant three, we might want to assume invariant one,
+
+247
+00:26:51.140 --> 00:26:55.520
+and invariant two, and also invariant three holding for the initial state.
+
+248
+00:26:56.610 --> 00:27:04.640
+And then you want to show that invariant three holds for the first update function or the second,
+
+249
+00:27:04.980 --> 00:27:06.900
+second execution path, and so on.
+
+250
+00:27:07.960 --> 00:27:13.540
+So that's the theory, and then let's try to apply that a little bit.
+
+251
+00:27:16.570 --> 00:27:23.980
+So one thing I want to show, one thing, one interesting invariant, or a couple of,
+
+252
+00:27:24.100 --> 00:27:29.430
+let's talk about a couple of invariants for depth-first search.
+
+253
+00:27:29.430 --> 00:27:40.540
+The first invariant is that the set of seen vertices behaves,
+
+254
+00:27:41.500 --> 00:27:49.780
+so the set of seen vertices is always well formed in the sense that it is, that it has the,
+
+255
+00:27:50.080 --> 00:27:59.590
+it inherits, sorry, it conforms to the invariant of the abstract data type, the set abstract data type.
+
+256
+00:27:59.590 --> 00:28:08.130
+So what we are saying basically is that this set is always going to be a well formed set abstract data type.
+
+257
+00:28:09.290 --> 00:28:18.800
+And another invariant for depth-first search again, for instance, is that we say that for
+
+258
+00:28:18.800 --> 00:28:24.680
+a given state, if we take the stack of that state and reverse that stack,
+
+259
+00:28:25.360 --> 00:28:35.400
+whatever comes out of that thing will always be a vwalk, so it will always be a walk with respect to our own dirty graph.
+
+260
+00:28:36.200 --> 00:28:41.600
+So that, so the second invariant says basically that the stack, if you walk in the opposite,
+
+261
+00:28:42.160 --> 00:28:47.100
+if you take the reverse of the elements of the stack of depth-first search, you will always have,
+
+262
+00:28:47.480 --> 00:28:54.730
+you will always have, you always have a walk.
+
+263
+00:28:55.200 --> 00:28:59.140
+Okay, and why is that? Let's just intuitively try to understand why that is the case.
+
+264
+00:29:00.360 --> 00:29:06.900
+So in the first execution path, what do we do to the stack?
+
+265
+00:29:08.280 --> 00:29:12.580
+If we know, if we already know, if we already know that we're starting with a stack that is a path,
+
+266
+00:29:12.600 --> 00:29:22.170
+so if we know that this thing, if we know that this
+
+267
+00:29:22.170 --> 00:29:25.900
+is a path, if we know that this is a path,
+
+268
+00:29:25.900 --> 00:29:31.390
+then we know that, so what is, sorry, what is this list?
+
+269
+00:29:31.950 --> 00:29:36.370
+So V cons stack_tl is basically the content of stack of the current state.
+
+270
+00:29:36.630 --> 00:29:45.990
+So if we know that the stack of the current state is already a path, so if we know that V cons stack_tl is a path,
+
+271
+00:29:45.990 --> 00:29:52.930
+that means that the stack variable in every possible direction,
+
+272
+00:29:53.550 --> 00:29:59.350
+in every possible execution path for that while loop will still stay a path.
+
+273
+00:29:59.570 --> 00:30:06.130
+So that means that this is going to be a path, so for this possible execution path, and also for this one,
+
+274
+00:30:06.330 --> 00:30:09.910
+it will still, the value that we assign to stack is going to be a path.
+
+275
+00:30:09.910 --> 00:30:17.900
+So let's take, so let's show it for those two calls, okay?
+
+276
+00:30:18.240 --> 00:30:21.400
+So why is this one a path?
+
+277
+00:30:21.900 --> 00:30:25.540
+Well, so the reason is really not complicated.
+
+278
+00:30:25.720 --> 00:30:34.040
+If we know that V, so I'll write it there on the time variant because we have more space there.
+
+279
+00:30:34.570 --> 00:30:40.980
+So basically, so this is for, so we want to show that for the first call condition,
+
+280
+00:30:41.880 --> 00:30:48.140
+for the first call, for the first recursive call, which is, which basically says, which basically is indicated by this DFS call one cons,
+
+281
+00:30:48.340 --> 00:30:54.380
+so the predicate that holds, that makes us go into the first execution path, if we know that this predicate holds first state,
+
+282
+00:30:54.780 --> 00:30:58.660
+and if we know that the seen vertices satisfies that invariant,
+
+283
+00:30:58.660 --> 00:31:06.340
+and if we know that also that program state, the stack in that program state is also a path,
+
+284
+00:31:06.780 --> 00:31:14.300
+then we have that the reverse of the stack of the updated state is also a path.
+
+285
+00:31:14.480 --> 00:31:21.980
+This is the first execution path, which is basically when we return, which is when we, which is this one here.
+
+286
+00:31:24.130 --> 00:31:31.270
+So I'm going to switch the colors so that I write on top of the, you can keep seeing my little,
+
+287
+00:31:31.630 --> 00:31:33.230
+so what is the stack here?
+
+288
+00:31:33.530 --> 00:31:41.460
+So the stack here is a U appended to the tail of the old stack, so let's just write the proof informally.
+
+289
+00:31:41.460 --> 00:31:48.480
+So, so we want to show, so we have, so we assume,
+
+290
+00:31:50.960 --> 00:31:57.380
+so we assume, say, so I would say, okay, from this assumption, and I will write the proof a bit informally,
+
+291
+00:31:57.380 --> 00:32:01.480
+from assumption three,
+
+292
+00:32:03.360 --> 00:32:13.220
+so I'll just say, we have that this
+
+293
+00:32:13.220 --> 00:32:19.600
+is a vertex walk, what is a vertex walk?
+
+294
+00:32:19.780 --> 00:32:26.700
+So G with V cons stack_tl,
+
+295
+00:32:27.080 --> 00:32:30.960
+because that was, look, that's just the name that I gave to the stack variable.
+
+296
+00:32:33.470 --> 00:32:38.240
+We have what we have, we have York for that.
+
+297
+00:32:39.540 --> 00:32:49.430
+And we know that the stack of that state is equal to that vertex cons stack_tl.
+
+298
+00:32:51.370 --> 00:32:54.210
+Okay, so that's number one, step number one, the proof.
+
+299
+00:32:55.310 --> 00:33:01.950
+The step number two in the proof, step number two in the proof, from that, then we can say,
+
+300
+00:33:02.230 --> 00:33:13.920
+then we know that, sorry,
+
+301
+00:33:14.160 --> 00:33:26.710
+this should be the reverse of that. So we know
+
+302
+00:33:26.710 --> 00:33:36.610
+that the reverse of the cons stack_tl is
+
+303
+00:33:36.610 --> 00:33:51.540
+walk, and from there we know that also we have that just the stack,
+
+304
+00:33:51.540 --> 00:33:59.680
+the tail of the stack, so stack_tl on its own, is also a vwalk because whenever you have a walk like that,
+
+305
+00:33:59.920 --> 00:34:08.280
+V1, V2, VN, if you just remove the last edge from that walk,
+
+306
+00:34:08.280 --> 00:34:16.980
+so let me just, sorry, so VN-1 and VN, if we just remove the last edge from that walk,
+
+307
+00:34:17.620 --> 00:34:26.090
+okay, so remove that, the rest of the walk, so the tail here, is still going to stay as a vertex walk.
+
+308
+00:34:27.190 --> 00:34:39.470
+And now we also know, now for
+
+309
+00:34:39.470 --> 00:34:48.810
+any neighbor U of V in
+
+310
+00:34:48.810 --> 00:34:58.550
+the graph, we know that the
+
+311
+00:34:58.550 --> 00:35:05.670
+edge VU belongs to that graph.
+
+312
+00:35:05.670 --> 00:35:11.910
+Why? Because we're talking about the neighbor of V, so here we're selecting a neighbor,
+
+313
+00:35:13.190 --> 00:35:18.570
+so we take the neighborhood of V in the graph and remove the seen vertices,
+
+314
+00:35:18.810 --> 00:35:27.890
+we take the unseen neighbors of V, we take one of those and then call
+
+315
+00:35:27.890 --> 00:35:34.470
+that U, so we say U is a vertex that we select from the neighborhood V minus seen,
+
+316
+00:35:34.670 --> 00:35:35.870
+so unseen neighbors of V.
+
+317
+00:35:35.870 --> 00:35:42.070
+So if we know that, if we take a neighbor, then we know that by definition of it being a neighbor,
+
+318
+00:35:43.180 --> 00:35:50.400
+that that edge going towards that neighbor, or incident on that neighbor, is going to be in the graph.
+
+319
+00:35:50.400 --> 00:35:58.520
+And accordingly, we would have that the walk,
+
+320
+00:36:02.060 --> 00:36:09.730
+the list formed by U cons stack_tl instead of V cons stack_tl, stack_tl,
+
+321
+00:36:17.400 --> 00:36:27.080
+sorry, U cons V cons stack_tl,
+
+322
+00:36:27.760 --> 00:36:34.720
+which is the new stack that we get, stack_tl, which is the new stack that we get in the,
+
+323
+00:36:35.940 --> 00:36:39.680
+before going to the second recursive call, so that thing is also going to be a view walk.
+
+324
+00:36:39.760 --> 00:36:45.960
+Why is that thing going to be a view walk? Because here we have V1, V2,
+
+325
+00:36:46.900 --> 00:36:50.380
+all the way to V, which is our current top head of the stack,
+
+326
+00:36:50.840 --> 00:36:57.120
+and then we add it there, U, and U, as I said, is a neighbor, so there's an edge like that.
+
+327
+00:36:57.180 --> 00:37:06.350
+So if there's an edge like that, that means that this list with that extra edge is also going to be a vertex
+
+328
+00:37:06.350 --> 00:37:09.470
+walk because this thing is a walk already.
+
+329
+00:37:09.470 --> 00:37:16.320
+Okay, so from that we know, from the fact that this VU is an edge,
+
+330
+00:37:16.500 --> 00:37:27.280
+we know that if we add U, sorry, again, I forgot the reverse, if we add U to the top of that list,
+
+331
+00:37:27.500 --> 00:37:31.620
+to the stack, we would still have a vertex walk.
+
+332
+00:37:31.970 --> 00:37:38.630
+Okay, and so that's how, so that's, okay, so now we prove that this is,
+
+333
+00:37:42.140 --> 00:37:51.860
+so sorry, actually, so here, what we have here is that this should be V from assumption,
+
+334
+00:37:52.380 --> 00:37:54.100
+so no, that's correct.
+
+335
+00:37:54.100 --> 00:38:03.260
+I think what we have here is that this is, so this is a view walk, and this finished our
+
+336
+00:38:03.260 --> 00:38:09.660
+goal, sorry, this finished our proof,
+
+337
+00:38:11.690 --> 00:38:20.410
+since then U stack of, after the first update,
+
+338
+00:38:20.830 --> 00:38:27.730
+so DFS update one equals, let me just remove that,
+
+339
+00:38:27.790 --> 00:38:37.960
+it's going to be the same as equal U on Z on stack tail,
+
+340
+00:38:38.830 --> 00:38:45.030
+and that should finish our proof for the first, for showing that the invariant holds in the first execution path.
+
+341
+00:38:45.170 --> 00:38:54.440
+And the same for the second execution path, but here it's easier because basically we're, so the argument U would be,
+
+342
+00:38:55.780 --> 00:38:57.900
+I won't write, so we have the same assumption,
+
+343
+00:38:58.310 --> 00:39:06.690
+so the same assumption from this, so assumption, from assumption,
+
+344
+00:39:07.050 --> 00:39:17.910
+again, from assumption, we have that,
+
+345
+00:39:20.370 --> 00:39:26.480
+so, sorry, we have that this is a walk,
+
+346
+00:39:29.030 --> 00:39:35.820
+that the reverse of V const stack_tl T L is a walk,
+
+347
+00:39:43.130 --> 00:39:54.340
+but here we don't, we only care about popping V from the stack, so we know that directly here
+
+348
+00:39:56.610 --> 00:40:07.440
+the reverse of just stack T L is also walk,
+
+349
+00:40:07.440 --> 00:40:14.420
+because all what we did here is just removed V, so we just popped V from the stack,
+
+350
+00:40:14.660 --> 00:40:20.980
+and so the rest, if the whole thing is a walk, then the whole thing,
+
+351
+00:40:21.380 --> 00:40:24.160
+if the whole stack is a walk, then the whole stack without the last vertex is still a walk,
+
+352
+00:40:24.160 --> 00:40:31.560
+because that's just, we're removing the last edge, and that means that we have the goal as well here,
+
+353
+00:40:31.560 --> 00:40:41.120
+because that, for update two, update two, all it does to the state is that it pops the current head of the stack.
+
+354
+00:40:41.570 --> 00:40:48.010
+So that basically, so whenever you want to prove a property about a while loop,
+
+355
+00:40:49.250 --> 00:40:57.350
+so for example here in our case it's depth search, well what you do is you prove that you write up an invariant and then show that
+
+356
+00:40:57.350 --> 00:41:01.810
+it holds in every execution path of the algorithm.
+
