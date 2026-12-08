@@ -1,15 +1,15 @@
-
+(*<*)
 theory Week_10
   imports "HOL-Data_Structures.Set_Specs" "HOL-Data_Structures.Map_Specs"
 begin
-
+(*>*)
 
 text \<open>\ExerciseSheet{10}{Proving Loops Correct: Invariants and Termination}\<close>
 
 text \<open>
   In the lecture we proved properties of depth-first search (DFS): that its loop invariants are
-  preserved by every iteration, that an invariant holds for the final state, and that DFS
-  terminates. In this sheet we do the same for a variant of DFS \emph{without a target vertex}: it
+  preserved by every iteration, that DFS terminates, and that an invariant holds for the final
+  state. In this sheet we do the same for a variant of DFS \emph{without a target vertex}: it
   explores every vertex that is reachable from the source \<open>s\<close>, and stops when the stack is empty.
   The set \<open>seen\<close> of the final state is then the set of vertices reachable from \<open>s\<close>.
 \<close>
@@ -134,9 +134,6 @@ function (domintros) DFS :: "('v, 'vset) DFS_state \<Rightarrow> ('v, 'vset) DFS
       | [] \<Rightarrow> st)"
   by pat_completeness auto
 
-definition initial_state :: "('v, 'vset) DFS_state" where
-  "initial_state = \<lparr>stack = [s], seen = insert s \<emptyset>\<^sub>V\<rparr>"
-
 text \<open>
   The execution paths, as in the lecture: two recursive calls and one return, each with a
   condition, and an update for each recursive call.
@@ -219,25 +216,15 @@ definition invar_seen_stack :: "('v, 'vset) DFS_state \<Rightarrow> bool" where
       \<and> t_set (seen st) \<subseteq> dVs (Graph.digraph_abs G))"
 
 text \<open>
-  \paragraph{Hints:} \<open>Graph.vset.set_insert\<close>, \<open>Graph.vset.invar_insert\<close>, \<open>Graph.vset.set_empty\<close>
-  and \<open>Graph.vset.invar_empty\<close> are the specifications of \<open>insert\<close> and \<open>\<emptyset>\<^sub>V\<close>.
-  \<open>neighbourhood_in_dVs\<close>: a neighbour is a vertex of the graph.
+  \paragraph{Hints:} \<open>Graph.vset.set_insert\<close> and \<open>Graph.vset.invar_insert\<close> are the
+  specifications of \<open>insert\<close>. \<open>neighbourhood_in_dVs\<close>: a neighbour is a vertex of the graph.
 
-  \paragraph{(a)} Prove that both invariants hold for the initial state.
-\<close>
-
-lemma invar_well_formed_initial: "invar_well_formed initial_state"
-  sorry
-
-lemma invar_seen_stack_initial: "invar_seen_stack initial_state"
-  sorry
-
-text \<open>
-  \paragraph{(b)} Prove the step lemmas for \<open>invar_well_formed\<close>: both recursive paths preserve it.
+  \paragraph{(a)} Prove the step lemmas for \<open>invar_well_formed\<close>: both recursive paths preserve it.
 \<close>
 
 lemma invar_well_formed_upd1:
-  "\<lbrakk>DFS_call_1_conds st; invar_well_formed st\<rbrakk> \<Longrightarrow> invar_well_formed (DFS_upd1 st)"
+  assumes "DFS_call_1_conds st" "invar_well_formed st"
+  shows "invar_well_formed (DFS_upd1 st)"
   sorry
 
 lemma invar_well_formed_upd2:
@@ -245,7 +232,7 @@ lemma invar_well_formed_upd2:
   sorry
 
 text \<open>
-  \paragraph{(c)} Prove the step lemmas for \<open>invar_seen_stack\<close>. For call 1, first show that the
+  \paragraph{(b)} Prove the step lemmas for \<open>invar_seen_stack\<close>. For call 1, first show that the
   vertex \<open>u\<close> that it pushes is a neighbour of the top \<open>v\<close> of the stack that has not been seen.
   This needs \<open>invar_well_formed\<close>: it lets you use the specifications of the set operations.
 
@@ -265,23 +252,6 @@ lemma invar_seen_stack_upd2:
   shows "invar_seen_stack (DFS_upd2 st)"
   sorry
 
-text \<open>\Exercise{The Invariants Hold for the Final State}\<close>
-
-text \<open>
-  Prove that, if DFS terminates on a state that satisfies both invariants, then they also hold
-  for the final state \<open>DFS st\<close>. Follow the proof of the lecture: use \<open>DFS_induct\<close> with
-  \<open>P st = (I st \<longrightarrow> I (DFS st))\<close>, where \<open>I\<close> is the conjunction of the two invariants, and
-  consider the three paths with \<open>DFS_cases\<close>. You get the induction principle for this \<open>P\<close> with
-  \<^theory_text>\<open>using assms(2,3) proof (induction rule: DFS_induct[OF assms(1)])\<close>. Continue with
-  \<^theory_text>\<open>case IH: (1 st)\<close>: then \<open>IH(1)\<close> is \<open>DFS_dom st\<close>, \<open>IH(2)\<close> and \<open>IH(3)\<close> are the induction
-  hypotheses for the two recursive paths, and \<open>IH(4)\<close>, \<open>IH(5)\<close> are the invariants of \<open>st\<close>.
-\<close>
-
-lemma invars_DFS:
-  assumes "DFS_dom st" "invar_well_formed st" "invar_seen_stack st"
-  shows "invar_well_formed (DFS st) \<and> invar_seen_stack (DFS st)"
-  sorry
-
 text \<open>\Exercise{Termination}\<close>
 
 text \<open>
@@ -291,14 +261,14 @@ text \<open>
 \<close>
 
 definition call_1_measure :: "('v, 'vset) DFS_state \<Rightarrow> nat" where
-
-  (* TODO: complete this definition *)
-
+(*<*)
+  "call_1_measure st = card (dVs (Graph.digraph_abs G) - t_set (seen st))"
+(*>*)
 
 definition call_2_measure :: "('v, 'vset) DFS_state \<Rightarrow> nat" where
-
-  (* TODO: complete this definition *)
-
+(*<*)
+  "call_2_measure st = card (set (stack st))"
+(*>*)
 
 definition DFS_term_rel :: "(('v, 'vset) DFS_state \<times> ('v, 'vset) DFS_state) set" where
   "DFS_term_rel = call_1_measure <*mlex*> call_2_measure <*mlex*> {}"
@@ -337,9 +307,47 @@ lemma DFS_terminates:
   shows "DFS_dom st"
   sorry
 
+text \<open>\Exercise{The Invariants Hold for the Final State}\<close>
+
 text \<open>
-  \paragraph{(d)} Put everything together: DFS terminates on the initial state, and every vertex
-  that it has seen at the end is a vertex of \<open>G\<close>.
+  \paragraph{(a)} Prove that, if DFS terminates on a state that satisfies both invariants, then
+  they also hold for the final state \<open>DFS st\<close>. Follow the proof of the lecture: use
+  \<open>DFS_induct\<close> with \<open>P st = (I st \<longrightarrow> I (DFS st))\<close>, where \<open>I\<close> is the conjunction of the two invariants, and
+  consider the three paths with \<open>DFS_cases\<close>. You get the induction principle for this \<open>P\<close> with
+  \<^theory_text>\<open>using assms(2,3) proof (induction rule: DFS_induct[OF assms(1)])\<close>. Continue with
+  \<^theory_text>\<open>case IH: (1 st)\<close>: then \<open>IH(1)\<close> is \<open>DFS_dom st\<close>, \<open>IH(2)\<close> and \<open>IH(3)\<close> are the induction
+  hypotheses for the two recursive paths, and \<open>IH(4)\<close>, \<open>IH(5)\<close> are the invariants of \<open>st\<close>.
+\<close>
+
+lemma invars_DFS:
+  assumes "DFS_dom st" "invar_well_formed st" "invar_seen_stack st"
+  shows "invar_well_formed (DFS st) \<and> invar_seen_stack (DFS st)"
+  sorry
+
+text \<open>
+  \paragraph{(b)} Put everything together. DFS starts with only the source \<open>s\<close> on the stack and
+  in \<open>seen\<close>:
+\<close>
+
+definition initial_state :: "('v, 'vset) DFS_state" where
+  "initial_state = \<lparr>stack = [s], seen = insert s \<emptyset>\<^sub>V\<rparr>"
+
+text \<open>
+  First prove that both invariants hold for the initial state.
+
+  \paragraph{Hints:} \<open>Graph.vset.set_empty\<close> and \<open>Graph.vset.invar_empty\<close> are the
+  specifications of \<open>\<emptyset>\<^sub>V\<close>.
+\<close>
+
+lemma invar_well_formed_initial: "invar_well_formed initial_state"
+  sorry
+
+lemma invar_seen_stack_initial: "invar_seen_stack initial_state"
+  sorry
+
+text \<open>
+  Then prove that DFS terminates on the initial state, and that every vertex that it has seen at
+  the end is a vertex of \<open>G\<close>.
 \<close>
 
 lemma DFS_initial: "DFS_dom initial_state"
@@ -350,6 +358,6 @@ lemma seen_DFS_initial: "t_set (seen (DFS initial_state)) \<subseteq> dVs (Graph
 
 end
 
-
+(*<*)
 end
-
+(*>*)
